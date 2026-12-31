@@ -1,0 +1,22 @@
+name: Build NotiFix
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          xcrun -sdk iphoneos clang -arch arm64 -miphoneos-version-min=14.0 \
+            -dynamiclib -fobjc-arc \
+            -framework Foundation -framework UserNotifications \
+            -install_name @rpath/NotiFix.dylib NotiFix.m -o NotiFix.dylib
+          codesign -f -s - NotiFix.dylib
+          file NotiFix.dylib
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NotiFix
+          path: NotiFix.dylib
